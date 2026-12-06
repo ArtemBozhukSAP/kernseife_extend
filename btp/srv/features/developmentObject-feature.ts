@@ -565,7 +565,7 @@ const importFindingsBTPBySystem = async (
     { destination },
     project.projectId
   );
-  top = 100;
+  top = 50;
   skip = 0;
   while (skip < developmentObjectCount) {
     const developmentObjectImportList = await getDevelopmentObjects(

@@ -33,6 +33,9 @@ CLASS ZKNSF_CL_USAGE_PREPROCESSOR IMPLEMENTATION.
   METHOD prepare_usages.
     LOOP AT usages INTO DATA(usage) WHERE object_type = 'BADI_DEF'.
       " We also want BADI_DEF in our result and the super->prepare_usages would change the object_type to ENHS
+      IF usage-sub_key IS INITIAL.
+        usage-sub_key = usage-sobj_name.
+      ENDIF.
       INSERT usage INTO TABLE result.
     ENDLOOP.
 
@@ -44,18 +47,7 @@ CLASS ZKNSF_CL_USAGE_PREPROCESSOR IMPLEMENTATION.
     DATA(parent) = super->prepare_usages( usages = standard_usages ).
 
 
-    "Merge both
-    LOOP AT parent INTO DATA(line).
-      IF line-object_type = 'DDLS'.
-        " Check if a Stob Exists
-        SELECT SINGLE cdsname FROM all_cds_stob_views  WHERE ddlsourcename = @line-sub_key INTO @DATA(cds_view_name) .
-        IF sy-subrc EQ 0 AND cds_view_name IS NOT INITIAL.
-          line-object_type = 'CDS_STOB'.
-          line-sub_key = cds_view_name.
-        ENDIF.
-      ENDIF.
-      INSERT line INTO TABLE result.
-    ENDLOOP.
+    INSERT LINES OF parent INTO TABLE result.
   ENDMETHOD.
 
 
@@ -80,7 +72,7 @@ CLASS ZKNSF_CL_USAGE_PREPROCESSOR IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    RETURN super->if_ycm_cc_usage_preprocessor~get_object_infos(
+    result = super->if_ycm_cc_usage_preprocessor~get_object_infos(
         usages                  = usages
         is_filtering_dlvunit    = is_filtering_dlvunit
         object_type             = object_type
@@ -88,5 +80,18 @@ CLASS ZKNSF_CL_USAGE_PREPROCESSOR IMPLEMENTATION.
         is_filtering_namespaces = abap_true
         allowed_namespaces      = allowed_namespaces
     ).
+
+    LOOP AT result ASSIGNING FIELD-SYMBOL(<r>).
+      CASE <r>-object_type.
+        WHEN 'BADI_DEF'.
+          <r>-trobjtype = 'BADI'.
+          IF <r>-sub_key IS INITIAL.
+            <r>-sub_key = <r>-sobj_name.
+          ENDIF.
+        WHEN 'CDS_SQL_VIEW'.
+          <r>-object_type = 'CDS_STOB'.
+          <r>-sub_key = <r>-sobj_name.
+      ENDCASE.
+    ENDLOOP.
   ENDMETHOD.
 ENDCLASS.

@@ -2,7 +2,10 @@ using kernseife.db as db from '../db/schema';
 
 service AnalyticsService @(requires: ['analyst']) {
 
-    @Aggregation.CustomAggregate #score: 'Edm.Decimal'
+    @Aggregation.CustomAggregate #score           : 'Edm.Decimal'
+    @Aggregation.CustomAggregate #cleanupPotential: 'Edm.Int32'
+    @Aggregation.CustomAggregate #potentialScore  : 'Edm.Int32'
+    @Aggregation.CustomAggregate #objectCount     : 'Edm.Int32'
     @readonly
     entity DevelopmentObjects            as
         select from db.DevelopmentObjects {
@@ -53,6 +56,11 @@ service AnalyticsService @(requires: ['analyst']) {
         }
 
 
+    @Aggregation.CustomAggregate #score           : 'Edm.Int32'
+    @Aggregation.CustomAggregate #objectCount     : 'Edm.Int32'
+    @Aggregation.CustomAggregate #cleanupPotential: 'Edm.Int32'
+    @Aggregation.CustomAggregate #potentialScore  : 'Edm.Int32'
+    @Aggregation.CustomAggregate #averageScore    : 'Edm.Decimal'
     @cds.redirection.target: false
     @readonly
     entity DevClasses                    as
@@ -79,17 +87,16 @@ service AnalyticsService @(requires: ['analyst']) {
     @readonly
     entity DevelopmentObjectFindings     as projection on db.DevelopmentObjectFindings;
 
+    @Aggregation.CustomAggregate #objectCount: 'Edm.Int32'
     @readonly
     entity Classifications               as
         projection on db.Classifications {
             *,
             @Common.Label: '{i18n>objectCount}'
             1 as objectCount : Integer
-        }
-        excluding {
-            developemtObjectList
         };
 
+    @Aggregation.CustomAggregate #score: 'Edm.Int32'
     entity ScoreHistory                  as
         select from db.HistoricDevelopmentObjects as h
         inner join db.DevelopmentObjectVersions as v
@@ -106,6 +113,7 @@ service AnalyticsService @(requires: ['analyst']) {
             v.systemId,
             v.createdAt;
 
+    @Aggregation.CustomAggregate #objectCount: 'Edm.Int32'
     @readonly
     entity Exemptions                    as
         projection on db.Exemptions {

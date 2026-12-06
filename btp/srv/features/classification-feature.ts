@@ -1176,24 +1176,28 @@ export const importMissingClassificationsBTP = async (
 
   const systemId = developmentObjectsImport.systemId;
   const missingClassificationList: MissingClassificationImport[] = [];
+  const pageSize = 100;
   if (systemId == 'ALL') {
-    // Get all Systems with Destinations
     const systemList = await SELECT.from('AdminService.BTPSystems').columns('sid');
     for (const system of systemList) {
-      // Get Destination from System
       const destination = await getDestinationBySystemId(system.sid);
-      const missingClassifications = await getMissingClassifications({
-        destination
-      });
-      // Get Missing Classifications
-      missingClassificationList.push(...missingClassifications);
+      let skip = 0;
+      let page: MissingClassificationImport[];
+      do {
+        page = await getMissingClassifications({ destination }, pageSize, skip);
+        missingClassificationList.push(...page);
+        skip += pageSize;
+      } while (page.length === pageSize);
     }
   } else {
     const destination = await getDestinationBySystemId(systemId);
-    const missingClassifications = await getMissingClassifications({
-      destination
-    });
-    missingClassificationList.push(...missingClassifications);
+    let skip = 0;
+    let page: MissingClassificationImport[];
+    do {
+      page = await getMissingClassifications({ destination }, pageSize, skip);
+      missingClassificationList.push(...page);
+      skip += pageSize;
+    } while (page.length === pageSize);
   }
 
   return await importMissingClassifications(
@@ -1225,8 +1229,8 @@ export const getClassificationJsonStandard = async () => {
       tadirObjName: classification.tadirObjectName,
       objectType: classification.objectType,
       objectKey: classification.objectName,
-      softwareComponent: classification.softwareComponent,
-      applicationComponent: classification.applicationComponent,
+      softwareComponent: classification.softwareComponent ?? '',
+      applicationComponent: classification.applicationComponent ?? '',
       state: getClassificationState(classification),
       labels:
         (classification.releaseState &&
@@ -1286,8 +1290,8 @@ export const getClassificationJsonCustom = async (
       tadirObjName: classification.tadirObjectName,
       objectType: classification.objectType,
       objectKey: classification.objectName,
-      softwareComponent: classification.softwareComponent,
-      applicationComponent: classification.applicationComponent,
+      softwareComponent: classification.softwareComponent ?? '',
+      applicationComponent: classification.applicationComponent ?? '',
       state: classification.rating_code,
       labels:
         classification.releaseState && classification.releaseState.labelList

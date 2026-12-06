@@ -42,7 +42,7 @@ CLASS ZKNSF_CL_KEY_USER_UTIL IMPLEMENTATION.
 
   METHOD constructor.
     " Load all Key-User Object
-    SELECT FROM atov_u_item_bom_del FIELDS bom_object, bom_object_name  WHERE is_deleted = @abap_false INTO TABLE @key_user_objects.
+    SELECT DISTINCT bom_object, bom_object_name FROM atov_u_item_bom_del WHERE is_deleted = @abap_false INTO TABLE @key_user_objects.
   ENDMETHOD.
 
 

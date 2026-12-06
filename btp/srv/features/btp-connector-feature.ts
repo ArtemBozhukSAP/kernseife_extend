@@ -146,34 +146,27 @@ export const getFindingsCount = async (
 };
 
 export const getMissingClassifications = async (
-  connection: Connection
+  connection: Connection,
+  top: number,
+  skip: number
 ): Promise<MissingClassificationImport[]> => {
-  // Read Development Objects
   const response = await remoteServiceCall({
     destinationName: connection.destination,
     jwtToken: connection.jwtToken,
     method: 'GET',
-    url: BTP_CONNECTOR_PATH + `ZKNSF_I_MISSING` //TODO we need to do this chunked or not?
+    url: BTP_CONNECTOR_PATH + `ZKNSF_I_MISSING?$top=${top}&$skip=${skip}`
   });
-  // LOG.info(
-  //   `Received response from Destination ${destination}: ${JSON.stringify(response?.result?.value)}`
-  // );
   return response.result.value as MissingClassificationImport[];
 };
 
 export const getMissingClassificationsCount = async (
-  connection: Connection,
-  projectId: string,
-  runId: string
+  connection: Connection
 ): Promise<number> => {
-  // Read Development Objects
   const response = await remoteServiceCall({
     destinationName: connection.destination,
     jwtToken: connection.jwtToken,
     method: 'GET',
-    url:
-      BTP_CONNECTOR_PATH +
-      `ZKNSF_I_FINDINGS/$count?$filter=projectId eq ${projectId} and runId eq ${runId}`
+    url: BTP_CONNECTOR_PATH + `ZKNSF_I_MISSING/$count`
   });
   LOG.info(
     `Received response from Destination ${connection.destination}: ${JSON.stringify(response?.result)}`
@@ -205,6 +198,11 @@ export const syncClassifications = async (
   LOG.info(
     `Received response from Destination ${connection.destination}: ${JSON.stringify(response?.message)}`
   );
+  if (response?.message?.numericSeverity >= 4) {
+    throw new Error(
+      `UploadFile failed on ${connection.destination}: ${response.message.message}`
+    );
+  }
 };
 
 export const getDestinationBySystemId = async (systemId: string) => {
