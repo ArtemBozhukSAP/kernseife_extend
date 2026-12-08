@@ -423,7 +423,9 @@ export const importFindingsCSV = async (
         !supportsABAPCloud && potentialLevel == CleanCoreLevel.A
           ? CleanCoreLevel.B
           : potentialLevel; // As if all findings are level A, the object could have Language Version 5
-      //TODO We might need to define the list of object types which can have Language Version 5
+      if (developmentObject.potentialLevel! > developmentObject.level!) {
+        developmentObject.potentialLevel = developmentObject.level;
+      }
       developmentObject.namespace = determineNamespace(developmentObject);
 
       if (
@@ -626,7 +628,9 @@ const importFindingsBTPBySystem = async (
         !supportsABAPCloud && potentialLevel == CleanCoreLevel.A
           ? CleanCoreLevel.B
           : potentialLevel; // As if all findings are level A, the object could have Language Version 5
-      //TODO We might need to define the list of object types which can have Language Version 5
+      if (developmentObject.potentialLevel! > developmentObject.level!) {
+        developmentObject.potentialLevel = developmentObject.level;
+      }
       developmentObject.namespace = determineNamespace(developmentObject);
 
       if (
