@@ -64,8 +64,6 @@ CLASS zknsf_cl_api_usage DEFINITION
         REDEFINITION .
     METHODS inform_atc
         REDEFINITION .
-    METHODS inform
-        REDEFINITION .
   PRIVATE SECTION.
 
     DATA:
@@ -404,48 +402,5 @@ CLASS ZKNSF_CL_API_USAGE IMPLEMENTATION.
 
   METHOD get_usage_preprocessor.
     RETURN NEW zknsf_cl_usage_preprocessor( rfc_destination ).
-  ENDMETHOD.
-
-
-  METHOD inform.
-    DATA param_1 TYPE string.
-    IF p_param_1 IS INITIAL.
-      " For custom rating codes (BF1, BF5 etc.): look up title from ratings table directly
-      DATA(found_rating) = VALUE zknsf_i_ratings( ratings[ code = p_code ] OPTIONAL ).
-      IF found_rating IS NOT INITIAL.
-        param_1 = found_rating-title.
-      ELSE.
-        " For NOC, MISSING, language version codes: look up from scimessages
-        " Try exact key first, then scan by code only (myname may be '' at constructor time)
-        DATA(found_msg) = VALUE scimessage( scimessages[ test = p_test code = p_code ] OPTIONAL ).
-        IF found_msg IS INITIAL.
-          found_msg = VALUE scimessage( scimessages[ code = p_code ] OPTIONAL ).
-        ENDIF.
-        param_1 = found_msg-text.
-      ENDIF.
-    ELSE.
-      param_1 = p_param_1.
-    ENDIF.
-    super->inform(
-      p_test             = p_test
-      p_code             = p_code
-      p_kind             = p_kind
-      p_sub_obj_type     = p_sub_obj_type
-      p_sub_obj_name     = p_sub_obj_name
-      p_position         = p_position
-      p_line             = p_line
-      p_column           = p_column
-      p_errcnt           = p_errcnt
-      p_suppress         = p_suppress
-      p_param_1          = param_1
-      p_param_2          = p_param_2
-      p_param_3          = p_param_3
-      p_param_4          = p_param_4
-      p_inclspec         = p_inclspec
-      p_checksum_1       = p_checksum_1
-      p_checksum_version = p_checksum_version
-      p_detail           = p_detail
-      p_finding_origins  = p_finding_origins
-    ).
   ENDMETHOD.
 ENDCLASS.
